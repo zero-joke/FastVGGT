@@ -76,6 +76,8 @@ def token_merge_bipartite2d(
      - (merge, unmerge): Two functions for merging tokens and restoring pre-merge state
     """
     B, N, _ = metric.shape  # Batch size B, total tokens N
+    # print(f"metric.shape: {metric.shape}")
+    # print(f"B: {B}, N: {N}")
     if r <= 0:
         return do_nothing, do_nothing
 
@@ -84,6 +86,7 @@ def token_merge_bipartite2d(
     tokens_per_img = w * h + 5
     num_imgs = N // tokens_per_img
     assert tokens_per_img * num_imgs == N, "Token count doesn't match (w*h+5)*num_imgs"
+    # print(f"tokens_per_img: {tokens_per_img}, num_imgs: {num_imgs}")
 
     with torch.no_grad():
         # Determine whether to compute importance scores based on enable_protection

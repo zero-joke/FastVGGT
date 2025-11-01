@@ -247,6 +247,11 @@ class Aggregator(nn.Module):
             self.register_token.to(torch.bfloat16), B, S
         )
 
+        print(f"camera_token.shape: {camera_token.shape}")
+        print(f"register_token.shape: {register_token.shape}")
+        print(f"patch_tokens.shape: {patch_tokens.shape}")
+        # print(f"tokens.shape: {tokens.shape}")
+
         tokens = torch.cat([camera_token, register_token, patch_tokens], dim=1)
         tokens = tokens.to(torch.bfloat16)
         del camera_token, register_token, patch_tokens

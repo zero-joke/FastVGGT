@@ -169,6 +169,7 @@ class Attention(nn.Module):
             merge_ratio = 0.9
             r = int(x.shape[1] * merge_ratio)
 
+            # print(f"Attention input x.shape: {x.shape}")
             m, u = token_merge_bipartite2d(
                 x,
                 self.patch_width,

@@ -13,6 +13,7 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from vggt.models.vggt import VGGT
+from vggt.models.steam_vggt import STEAM_VGGT
 from vggt.utils.eval_utils import (
     load_poses,
     get_vgg_input_imgs,
@@ -134,7 +135,7 @@ def main():
     parser.add_argument(
         "--ckpt_path",
         type=str,
-        default="/home/sy/code/FastVGGT/ckpt/model_tracker_fixed_e20.pt",
+        default="/home/featurize/work/data/pretrained_models/vggt/model_tracker_fixed_e20.pt",
         help="Model checkpoint file path",
     )
 
@@ -220,7 +221,8 @@ def main():
 
     # Load VGGT model
     print(f"🔄 Loading model: {args.ckpt_path}")
-    model = VGGT(merging=args.merging, vis_attn_map=args.vis_attn_map)
+    # model = VGGT(merging=args.merging, vis_attn_map=args.vis_attn_map)
+    model = STEAM_VGGT(merging=args.merging, vis_attn_map=args.vis_attn_map, window_size=4)
     ckpt = torch.load(args.ckpt_path, map_location="cpu")
     incompat = model.load_state_dict(ckpt, strict=False)
     # if incompat.missing_keys or incompat.unexpected_keys:

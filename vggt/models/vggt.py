@@ -142,6 +142,7 @@ class VGGT(nn.Module, PyTorchModelHubMixin):
             with open(image_paths_file, "wb") as f:
                 pickle.dump(image_paths, f)
 
+        print(f"images.shape: {images.shape}")  # [B, S, 3, H, W]
         aggregated_tokens_list, patch_start_idx = self.aggregator(images)
 
         predictions = {}

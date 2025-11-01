@@ -235,10 +235,14 @@ class DPTHead(nn.Module):
         Returns:
             Tensor or Tuple[Tensor, Tensor]: Feature maps or (predictions, confidence).
         """
+        print(f"[DPT Head] _forward_impl images.shape: {images.shape}")
+        print(f"[DPT Head] _forward_impl frames_start_idx: {frames_start_idx}")
+        print(f"[DPT Head] _forward_impl frames_end_idx: {frames_end_idx}")
         if frames_start_idx is not None and frames_end_idx is not None:
             images = images[:, frames_start_idx:frames_end_idx].contiguous()
 
         B, S, _, H, W = images.shape
+        print(f"[DPT Head] B: {B}, S: {S}, H: {H}, W: {W}")
 
         patch_h, patch_w = H // self.patch_size, W // self.patch_size
 
@@ -253,6 +257,7 @@ class DPTHead(nn.Module):
                 x = x[:, frames_start_idx:frames_end_idx]
 
             x = x.reshape(B * S, -1, x.shape[-1])
+            print(f"[DPT Head] _forward_impl x.shape: {x.shape}")
 
             x = self.norm(x)
 
