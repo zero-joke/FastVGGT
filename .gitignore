@@ -17,6 +17,7 @@ logs/
 eval_results/
 .vscode/
 .curosr/
+examples/
 
 # C extensions
 *.so
