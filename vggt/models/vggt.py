@@ -3,7 +3,7 @@
 #
 # This source code is licensed under the license found in the
 # LICENSE file in the root directory of this source tree.
-
+import time
 import torch
 import torch.nn as nn
 from huggingface_hub import PyTorchModelHubMixin  # used for model hub
@@ -24,11 +24,15 @@ class VGGT(nn.Module, PyTorchModelHubMixin):
         enable_point=False,
         enable_depth=True,
         enable_track=False,
+        enable_window=True,
+        window_size=4,
         merging=0,
         vis_attn_map=False,
     ):
         super().__init__()
 
+        self.enable_window = enable_window
+        self.window_size = window_size
         self.vis_attn_map = vis_attn_map
 
         self.aggregator = Aggregator(
@@ -142,7 +146,18 @@ class VGGT(nn.Module, PyTorchModelHubMixin):
             with open(image_paths_file, "wb") as f:
                 pickle.dump(image_paths, f)
 
-        print(f"images.shape: {images.shape}")  # [B, S, 3, H, W]
+        # print(f"images.shape: {images.shape}")  # [B, S, 3, H, W]
+        # B, S, _, H, W = images.shape
+        # if not self.enable_window:
+        #     aggregated_tokens_list, patch_start_idx = self.aggregator(images)
+        # else:
+        #     patch_start_idx = None
+        #     for i in range(0, B*S, self.window_size//2):
+        #         end_idx = min(i+self.window_size, B*S)
+        #         window_seq_ids = list(range(i, end_idx))
+        #         window_images = images[:,i:end_idx,:,:,:]
+        #         window_aggregated_tokens_list, patch_start_idx = self.aggregator(window_images)
+
         aggregated_tokens_list, patch_start_idx = self.aggregator(images)
 
         predictions = {}
@@ -155,11 +170,13 @@ class VGGT(nn.Module, PyTorchModelHubMixin):
             predictions["pose_enc_list"] = pose_enc_list
 
         if self.depth_head is not None:
+            depth_head_time = time.time()
             depth, depth_conf = self.depth_head(
                 aggregated_tokens_list,
                 images=images,
                 patch_start_idx=patch_start_idx,
             )
+            print(f"depth_head cost time: {(time.time() - depth_head_time) * 1000} ms.")
             predictions["depth"] = depth
             predictions["depth_conf"] = depth_conf
 
